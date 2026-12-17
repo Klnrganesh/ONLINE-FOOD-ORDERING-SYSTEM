@@ -1,0 +1,25 @@
+<article class="dish-card">
+  <a class="dish-visual dish-visual-{{ forloop.counter0|add:1 }}" href="{% url 'menu' %}?category={{ item.category.slug }}" aria-label="Browse {{ item.category.name }}">
+    {% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.name }}" loading="lazy">
+    {% elif item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }}" loading="lazy">
+    {% else %}
+      <span class="dish-placeholder" aria-hidden="true">
+        {% if item.category.slug == "fresh-light" %}🥗
+        {% elif item.category.slug == "sweet-treats" %}🍰
+        {% elif item.category.slug == "small-plates" %}{% if item.is_veg %}🍟{% else %}🍗{% endif %}
+        {% elif item.category.slug == "mains" %}{% if item.is_veg %}🍝{% else %}🍔{% endif %}
+        {% else %}🍽️{% endif %}
+      </span>
+    {% endif %}
+    <span class="diet-badge {% if item.is_veg %}diet-veg{% else %}diet-nonveg{% endif %}"><i></i>{% if item.is_veg %}VEG{% else %}NON-VEG{% endif %}</span>
+  </a>
+  <div class="dish-info">
+    <span class="dish-category">{{ item.category.name }}</span>
+    <h3>{{ item.name }}</h3>
+    {% if item.restaurant %}<a class="dish-restaurant" href="{% url 'menu' %}?restaurant={{ item.restaurant.slug }}">{{ item.restaurant.name }} · {{ item.restaurant.city }}</a>{% endif %}
+    <p class="dish-description">{{ item.description|default:"Made fresh and full of flavour."|truncatechars:76 }}</p>
+    <div class="dish-card-bottom"><strong class="dish-price">₹{{ item.price }}</strong>
+      <button class="add-button add-btn" type="button" data-id="{{ item.id }}" data-url="{% url 'add_to_cart' item.id %}" aria-label="Add {{ item.name }} to cart"><span aria-hidden="true">+</span> Add</button>
+    </div>
+  </div>
+</article>

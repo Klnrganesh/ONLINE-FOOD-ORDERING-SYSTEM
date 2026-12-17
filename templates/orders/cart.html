@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Your bag — FoodieHub{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="page-title-row"><div><span class="eyebrow">THE GOOD STUFF YOU PICKED</span><h1>Your bag<span class="text-accent">.</span></h1></div><a class="text-link" href="{% url 'menu' %}">← Keep browsing</a></div>
+  {% if summary.lines %}
+    <div class="cart-layout">
+      <div class="cart-items">
+        {% for line in summary.lines %}
+          <article class="cart-item" data-cart-row data-item-id="{{ line.item.id }}" data-update-url="{% url 'update_cart' line.item.id %}" data-remove-url="{% url 'remove_from_cart' line.item.id %}">
+            <div class="cart-item-art">{% if line.item.image %}<img src="{{ line.item.image.url }}" alt="">{% elif line.item.image_url %}<img src="{{ line.item.image_url }}" alt="">{% else %}<span aria-hidden="true">🍲</span>{% endif %}</div>
+            <div class="cart-item-main"><span class="dish-category">{{ line.item.category.name }}</span><h2>{{ line.item.name }}</h2><span class="cart-unit-price">₹{{ line.item.price }} each</span>
+              <button class="remove-item" type="button" data-remove-item>Remove</button>
+            </div>
+            <div class="quantity-control" aria-label="Quantity for {{ line.item.name }}">
+              <button type="button" data-quantity-step="-1" aria-label="Decrease quantity">−</button>
+              <output data-quantity>{{ line.qty }}</output>
+              <button type="button" data-quantity-step="1" aria-label="Increase quantity">+</button>
+            </div>
+            <strong class="cart-line-total" data-line-total>₹{{ line.subtotal }}</strong>
+          </article>
+        {% endfor %}
+      </div>
+      <aside class="order-summary">
+        <span class="eyebrow">THE BREAKDOWN</span><h2>Order summary</h2>
+        <div class="summary-row"><span>Subtotal</span><strong data-subtotal>₹{{ summary.subtotal }}</strong></div>
+        <div class="summary-row"><span>GST</span><strong data-tax>₹{{ summary.tax }}</strong></div>
+        <div class="summary-row"><span>Delivery</span><strong data-delivery>₹{{ summary.delivery_fee }}</strong></div>
+        <div class="summary-row summary-discount" {% if not summary.discount %}hidden{% endif %}><span>Coupon savings</span><strong data-discount>-₹{{ summary.discount }}</strong></div>
+        <div class="summary-total"><span>Total</span><strong data-total>₹{{ summary.total }}</strong></div>
+        <p class="summary-hint">Free delivery on orders over ₹500.</p>
+        <form class="coupon-form" id="couponForm" data-url="{% url 'apply_coupon' %}" data-remove-url="{% url 'remove_coupon' %}">
+          {% csrf_token %}
+          <label for="coupon-code">Have a promo code?</label>
+          <div class="coupon-controls"><input id="coupon-code" name="code" type="text" maxlength="32" placeholder="e.g. TASTY20" value="{{ summary.coupon.code|default:'' }}" autocomplete="off"><button type="submit">{% if summary.coupon %}Apply{% else %}Apply{% endif %}</button></div>
+          <div class="coupon-status" id="couponStatus" role="status">{% if summary.coupon %}{{ summary.coupon.code }} applied — nice choice!{% endif %}</div>
+          {% if summary.coupon %}<button class="coupon-remove" type="button" data-remove-coupon data-url="{% url 'remove_coupon' %}">Remove coupon</button>{% endif %}
+        </form>
+        <a class="button button-primary button-full" href="{% url 'checkout' %}">Continue to checkout <span aria-hidden="true">→</span></a>
+        <p class="secure-note"><span aria-hidden="true">✓</span> Secure checkout · Freshly prepared</p>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state empty-cart"><span aria-hidden="true">🛍️</span><h2>Your bag is taking a little break.</h2><p>Fill it with something delicious from our kitchen.</p><a class="button button-primary" href="{% url 'menu' %}">Explore the menu <span aria-hidden="true">→</span></a></div>
+  {% endif %}
+</section>
+{% endblock %}

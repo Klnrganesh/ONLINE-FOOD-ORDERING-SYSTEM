@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Order confirmed — FoodieHub{% endblock %}
+{% block content %}
+<section class="container page-section success-page">
+  <div class="success-card">
+    <div class="success-check" aria-hidden="true">✓</div>
+    <span class="eyebrow">THAT'S A WRAP</span>
+    <h1>Your order is <span class="text-accent">in!</span></h1>
+    <p>Thanks, {{ order.full_name }}. Our kitchen is getting started on something delicious.</p>
+    <div class="success-order-number">ORDER NUMBER <strong>#{{ order.id }}</strong></div>
+    <div class="success-details">
+      <div><span>Status</span><strong class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</strong></div>
+      <div><span>Payment</span><strong>{% if order.payment_method == "COD" %}Cash on delivery{% elif order.payment.status == "success" %}Completed · demo only, no charge{% else %}Online demo{% endif %}</strong></div>
+      <div><span>Total</span><strong>₹{{ order.total }}</strong></div>
+      <div><span>Delivering to</span><strong>{{ order.address }}</strong></div>
+    </div>
+    <a class="button button-primary button-full" href="{% url 'order_history' %}">Track your order <span aria-hidden="true">→</span></a>
+    <a class="text-link success-back" href="{% url 'menu' %}">Back to the menu</a>
+  </div>
+</section>
+{% endblock %}

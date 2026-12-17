@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create your account — FoodieHub{% endblock %}
+{% block content %}
+<section class="auth-wrap container">
+  <div class="auth-aside"><span class="eyebrow eyebrow-light">A MORE DELICIOUS DAY STARTS HERE</span><h1>Come on in.<br>We saved you<br>a <span>seat.</span></h1><p>Great food, a little joy, and delivery made easy.</p><div class="auth-illustration" aria-hidden="true">🍱</div></div>
+  <div class="auth-card"><span class="eyebrow">JOIN THE TABLE</span><h2>Create your account</h2><p class="auth-subtitle">A few details and you're all set.</p>
+    <form method="post" class="form-stack">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+      <button class="button button-primary button-full" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">Already a member? <a href="{% url 'login' %}">Log in</a></p>
+  </div>
+</section>
+{% endblock %}

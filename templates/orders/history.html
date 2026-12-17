@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}My orders — FoodieHub{% endblock %}
+{% block content %}
+<section class="container page-section">
+  <div class="page-title-row"><div><span class="eyebrow">YOUR FOODIEHUB FAVOURITES</span><h1>My <span class="text-accent">orders.</span></h1></div><a class="text-link" href="{% url 'menu' %}">Explore menu →</a></div>
+  {% for order in orders %}
+    <article class="history-card">
+      <div class="history-head"><div><span class="eyebrow">ORDER #{{ order.id }}</span><p>{{ order.created_at|date:"M j, Y · g:i A" }}</p></div><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+      <div class="history-items">{% for line in order.items.all %}<span>{{ line.quantity }}× {{ line.item.name }}</span>{% endfor %}</div>
+      <div class="history-foot"><span>{% if order.payment_method == "COD" %}Cash on delivery{% else %}Demo payment · no charge{% endif %}</span><strong>₹{{ order.total }}</strong></div>
+      {% if order.status != "cancelled" %}<ol class="tracking-steps" aria-label="Order progress">{% for step in order.tracking_steps %}<li class="{% if step.complete %}step-complete{% endif %}{% if step.current %} step-current{% endif %}"><span class="tracking-dot">{% if step.complete %}✓{% else %}{{ forloop.counter }}{% endif %}</span><span>{{ step.label }}</span></li>{% endfor %}</ol>{% endif %}
+    </article>
+  {% empty %}
+    <div class="empty-state"><span aria-hidden="true">🍽️</span><h2>Your first order is waiting.</h2><p>Pick something you love and we’ll take it from there.</p><a class="button button-primary" href="{% url 'menu' %}">Explore the menu →</a></div>
+  {% endfor %}
+</section>
+{% endblock %}
+{% block scripts %}
+{% if orders %}<script>
+  if ([...document.querySelectorAll(".status-badge")].some((badge) => !["status-delivered", "status-cancelled"].some((terminal) => badge.classList.contains(terminal)))) {
+    window.setTimeout(() => window.location.reload(), 15000);
+  }
+</script>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in — FoodieHub{% endblock %}
+{% block content %}
+<section class="auth-wrap container">
+  <div class="auth-aside"><span class="eyebrow eyebrow-light">YOUR TABLE IS WAITING</span><h1>Good to have<br>you <span>back.</span></h1><p>Your next delicious meal is just a few clicks away.</p><div class="auth-illustration" aria-hidden="true">🥡</div></div>
+  <div class="auth-card"><span class="eyebrow">WELCOME BACK</span><h2>Log in to FoodieHub</h2><p class="auth-subtitle">Pick up where your appetite left off.</p>
+    <form method="post" class="form-stack">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}</div>{% endfor %}
+      {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+      <button class="button button-primary button-full" type="submit">Log in <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-switch">New around here? <a href="{% url 'signup' %}">Create an account</a></p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Explore the menu — FoodieHub{% endblock %}
+{% block content %}
+<section class="page-intro container">
+  <span class="eyebrow">FRESH FROM OUR KITCHEN</span>
+  <h1>Find your <span class="text-accent">happy plate.</span></h1>
+  <p>Thoughtful ingredients. Big flavours. Something for every kind of craving.</p>
+</section>
+<section class="container menu-layout">
+  <aside class="filter-panel">
+    <h2>Find your bite</h2>
+    <form method="get" action="{% url 'menu' %}" class="filter-form">
+      <label class="field-label" for="search">Search dishes</label>
+      <input id="search" type="search" name="q" value="{{ filters.q }}" placeholder="Try “burger”">
+      <label class="field-label" for="category">Category</label>
+      <select id="category" name="category"><option value="">All categories</option>
+        {% for category in categories %}<option value="{{ category.slug }}" {% if filters.category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+      </select>
+      <label class="field-label" for="restaurant">Restaurant</label>
+      <select id="restaurant" name="restaurant"><option value="">All restaurants</option>
+        {% for restaurant in restaurants %}<option value="{{ restaurant.slug }}" {% if filters.restaurant == restaurant.slug %}selected{% endif %}>{{ restaurant.name }}</option>{% endfor %}
+      </select>
+      <label class="field-label" for="type">Dietary</label>
+      <select id="type" name="type">
+        <option value="">Everything</option><option value="veg" {% if filters.type == "veg" %}selected{% endif %}>Vegetarian</option><option value="nonveg" {% if filters.type == "nonveg" %}selected{% endif %}>Non-vegetarian</option>
+      </select>
+      <div class="field-row">
+        <div><label class="field-label" for="min-price">Min ₹</label><input id="min-price" type="number" min="0" step="1" name="min_price" value="{{ filters.min_price }}" placeholder="0"></div>
+        <div><label class="field-label" for="max-price">Max ₹</label><input id="max-price" type="number" min="0" step="1" name="max_price" value="{{ filters.max_price }}" placeholder="Any"></div>
+      </div>
+      <label class="field-label" for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="popular" {% if filters.sort == "popular" %}selected{% endif %}>Recommended</option><option value="price_low" {% if filters.sort == "price_low" %}selected{% endif %}>Price: low to high</option><option value="price_high" {% if filters.sort == "price_high" %}selected{% endif %}>Price: high to low</option>
+      </select>
+      <button class="button button-primary button-full" type="submit">Show dishes</button>
+      <a class="clear-filters" href="{% url 'menu' %}">Clear filters</a>
+    </form>
+  </aside>
+  <div class="menu-results">
+    {% if filter_error %}<p class="form-errors" role="alert">{{ filter_error }}</p>{% endif %}
+    <div class="results-heading"><p><strong>{{ page_obj.paginator.count }}</strong> delicious things to try</p></div>
+    <div class="dish-grid dish-grid-menu">
+      {% for item in page_obj %}{% include "menu/_dish_card.html" with item=item %}{% empty %}
+        <div class="empty-state"><span aria-hidden="true">🍽️</span><h2>No dishes found</h2><p>Try changing your search or filters.</p><a class="text-link" href="{% url 'menu' %}">Clear filters →</a></div>
+      {% endfor %}
+    </div>
+    {% if page_obj.has_other_pages %}
+      <nav class="pagination" aria-label="Menu pages">
+        {% if page_obj.has_previous %}<a href="?q={{ filters.q|urlencode }}&category={{ filters.category|urlencode }}&restaurant={{ filters.restaurant|urlencode }}&type={{ filters.type|urlencode }}&sort={{ filters.sort|urlencode }}&min_price={{ filters.min_price|urlencode }}&max_price={{ filters.max_price|urlencode }}&page={{ page_obj.previous_page_number }}" aria-label="Previous page">←</a>{% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?q={{ filters.q|urlencode }}&category={{ filters.category|urlencode }}&restaurant={{ filters.restaurant|urlencode }}&type={{ filters.type|urlencode }}&sort={{ filters.sort|urlencode }}&min_price={{ filters.min_price|urlencode }}&max_price={{ filters.max_price|urlencode }}&page={{ page_obj.next_page_number }}" aria-label="Next page">→</a>{% endif %}
+      </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

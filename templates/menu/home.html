@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}FoodieHub — fresh food, delivered with love{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> ANDHRA & TELANGANA, ON YOUR TABLE</span>
+      <h1>Local flavours.<br>Big <span class="text-accent">love.</span></h1>
+      <p>Hyderabadi dum biryani, Andhra spice and neighbourhood kitchens you’ll want to come back to.</p>
+      <form class="hero-search" action="{% url 'menu' %}" method="get">
+        <span aria-hidden="true">⌕</span>
+        <input type="search" name="q" placeholder="Search biryani, dosa, gongura…" aria-label="Search regional dishes">
+        <button type="submit">Find food <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="hero-actions">
+        <a class="button button-primary" href="{% url 'menu' %}">Explore local dishes <span aria-hidden="true">↗</span></a>
+        <span class="delivery-note"><span aria-hidden="true">◷</span> Demo delivery: 30–40 min</span>
+      </div>
+      <div class="hero-proof"><span class="proof-avatars" aria-hidden="true"><i>🌶️</i><i>🍚</i><i>🥘</i></span><span><strong>Andhra Pradesh + Telangana</strong> · local demo kitchens</span></div>
+    </div>
+    <div class="hero-art" aria-label="Regional Indian food">
+      <div class="hero-sun"></div><div class="hero-food"><img src="/static/images/menu/hyderabadi-biryani.jpg" alt="A freshly prepared Indian rice dish"></div>
+      <div class="float-card float-card-top"><span class="float-icon">✦</span><span><strong>Made to order</strong><small>Regional favourites</small></span></div>
+      <div class="float-card float-card-bottom"><span class="rating-stars">✦ LOCAL</span><strong>Flavours with a story</strong></div>
+      <span class="hero-spark spark-one">✳</span><span class="hero-spark spark-two">✦</span>
+    </div>
+  </div>
+</section>
+
+<section class="section restaurant-section">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">LOCAL DEMO RESTAURANTS</span><h2>Good kitchens. Great stories.</h2><p class="section-subtitle">Explore sample neighbourhood restaurants across Andhra Pradesh and Telangana.</p></div>
+      <a class="text-link" href="{% url 'menu' %}">Explore all food <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="restaurant-grid">
+      {% for restaurant in restaurants %}
+        <a class="restaurant-card" href="{% url 'menu' %}?restaurant={{ restaurant.slug }}">
+          <div class="restaurant-photo">{% if restaurant.image_url %}<img src="{{ restaurant.image_url }}" alt="{{ restaurant.name }} restaurant cuisine" loading="lazy">{% else %}<span aria-hidden="true">🍛</span>{% endif %}<span class="restaurant-tag">DEMO KITCHEN</span></div>
+          <div class="restaurant-details"><div class="restaurant-title-row"><h3>{{ restaurant.name }}</h3><span class="rating-pill">★ {{ restaurant.rating }}</span></div><p>{{ restaurant.cuisines }}</p>          <div class="restaurant-meta"><span>📍 {{ restaurant.neighborhood }}, {{ restaurant.get_city_display }}</span><span>◷ {{ restaurant.eta_minutes }}–{{ restaurant.eta_minutes|add:10 }} min</span></div></div>
+        </a>
+      {% empty %}
+        <p class="empty-note">Demo restaurant listings will appear here after running <code>python manage.py seed_demo</code>.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section categories-section">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">FROM THE DECCAN, WITH LOVE</span><h2>Choose your kind of craving.</h2></div>
+      <a class="text-link" href="{% url 'menu' %}">See full menu <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="category-grid">
+      {% for category in categories %}
+        <a class="category-card category-tone-{{ forloop.counter0|add:1 }}" href="{% url 'menu' %}?category={{ category.slug }}">
+          <span class="category-emoji" aria-hidden="true">{% if "Hyderabadi" in category.name %}🍚{% elif "Telangana" in category.name %}🌶️{% elif "Andhra" in category.name %}🥘{% elif "Tiffin" in category.name %}🥞{% elif "Sweet" in category.name %}🍮{% else %}🍛{% endif %}</span>
+          <span class="category-name">{{ category.name }}</span><span class="category-arrow" aria-hidden="true">↗</span>
+        </a>
+      {% empty %}
+        <div class="empty-note">Our menu is being prepared. Check back soon.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section popular-section">
+  <div class="container">
+    <div class="section-heading">
+      <div><span class="eyebrow">COOKED WITH LOCAL FLAIR</span><h2>Regional favourites</h2></div>
+      <a class="text-link" href="{% url 'menu' %}">View all dishes <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="dish-grid">
+      {% for item in popular_items %}
+        {% include "menu/_dish_card.html" with item=item %}
+      {% empty %}
+        <div class="empty-note">Add dishes in the admin panel to get started.</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section offers-section">
+  <div class="container">
+    <div class="section-heading"><div><span class="eyebrow">A LITTLE EXTRA JOY</span><h2>Good food. Better deals.</h2></div><span class="offer-note">Use a code in your bag at checkout.</span></div>
+    <div class="offer-grid">
+      <article class="offer-card offer-orange"><span class="offer-stamp">20% OFF</span><div><span class="eyebrow">ON ORDERS ₹299+</span><h3>Spice up your first bite.</h3><p>Save up to ₹100 on your regional favourites.</p></div><button class="coupon-copy" type="button" data-copy-code="TASTY20">TASTY20 <span>Copy code</span></button></article>
+      <article class="offer-card offer-green"><span class="offer-stamp">₹50 OFF</span><div><span class="eyebrow">ON ORDERS ₹399+</span><h3>A little welcome treat.</h3><p>Take ₹50 off a big, happy meal.</p></div><button class="coupon-copy" type="button" data-copy-code="WELCOME50">WELCOME50 <span>Copy code</span></button></article>
+      <article class="offer-card offer-lilac"><span class="offer-stamp">FREE DELIVERY</span><div><span class="eyebrow">ON ORDERS ₹199+</span><h3>More food, less fuss.</h3><p>We’ll take care of the delivery fee.</p></div><button class="coupon-copy" type="button" data-copy-code="FREESHIP">FREESHIP <span>Copy code</span></button></article>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container cta-inner">
+    <div><span class="eyebrow eyebrow-light">CLEAR PRICES · EASY TRACKING · DEMO CHECKOUT</span><h2>A good meal is closer than you think.</h2><p>Checkout with cash on delivery or try our no-charge online payment demo.</p></div>
+    <a class="button button-light" href="{% url 'menu' %}">Find your next meal <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
+{% endblock %}
