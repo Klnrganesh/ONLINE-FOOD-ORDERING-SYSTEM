@@ -35,6 +35,19 @@ python manage.py check
 python manage.py test
 ```
 
+## Deploy on Render
+
+1. Create a PostgreSQL database and a Web Service for this repository on Render.
+2. Set the Web Service build command to `bash build.sh` and its start command to `gunicorn foodiehub.wsgi:application`.
+3. Add these environment variables to the Web Service:
+   - `DATABASE_URL`: the Render PostgreSQL connection string.
+   - `DJANGO_SECRET_KEY`: a long, randomly generated secret.
+   - `DJANGO_DEBUG`: `False`.
+   - `DJANGO_ALLOWED_HOSTS`: `.onrender.com` (or your exact Render hostname and custom domain).
+   - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://<your-render-hostname>` (and your HTTPS custom domain, if used).
+
+The database URL overrides the existing SQLite/MySQL configuration; without it, local database behavior is unchanged. WhiteNoise serves collected static assets. Run `python manage.py check` locally before deployment. Render's filesystem is ephemeral, so configure persistent/object storage before relying on uploaded media in production.
+
 ## Production considerations
 
 This is a full local demo, not a production-ready food-delivery operation. It intentionally has no real payment processing, restaurant onboarding, dispatch service, email/SMS, or payment webhooks. Before a production launch, integrate a payment provider with webhook reconciliation, run the order lifecycle from trusted restaurant/dispatch events rather than the demo timer, configure production secrets/HTTPS/hosts and secure cookie settings, review privacy and retention requirements, and deploy with a managed database and monitored application server.
