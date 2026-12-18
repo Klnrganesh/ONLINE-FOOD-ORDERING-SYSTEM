@@ -46,7 +46,7 @@ python manage.py test
    - `DJANGO_ALLOWED_HOSTS`: `.onrender.com` (or your exact Render hostname and custom domain).
    - `DJANGO_CSRF_TRUSTED_ORIGINS`: `https://<your-render-hostname>` (and your HTTPS custom domain, if used).
 
-The database URL overrides the existing SQLite/MySQL configuration; without it, local database behavior is unchanged. WhiteNoise serves collected static assets. Run `python manage.py check` locally before deployment. Render's filesystem is ephemeral, so configure persistent/object storage before relying on uploaded media in production.
+The build script migrates the database and runs the idempotent `seed_demo` command, so the sample restaurants, dishes and coupons appear on a fresh Render database. The database URL overrides the existing SQLite/MySQL configuration; without it, local database behavior is unchanged. WhiteNoise serves collected static assets. Run `python manage.py check` locally before deployment. Render's filesystem is ephemeral, so configure persistent/object storage before relying on uploaded media in production.
 
 ## Production considerations
 
